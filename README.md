@@ -1,101 +1,95 @@
-# 📊 Nuralyf Group — AI Finance Hub
+# 💼 Nuralyf Group — AI Finance Hub
 
-**AI Finance Hub** adalah aplikasi web full-stack untuk analisis keuangan dan strategi monetisasi yang dirancang dengan arsitektur **AI/Data Engineering** profesional. Sistem ini memisahkan **perhitungan deterministik (Python/Pandas)** dari **penalaran strategis (Gemini API Structured Output)** untuk mencegah halusinasi angka pada laporan finansial.
+> **Model the numbers before you spend.**  
+> Platform pemodelan keuangan *full-stack* berbasis arsitektur **Hybrid Deterministic Engine (Python/FastAPI) + Generative AI (Gemini)** untuk analisis valuasi, proyeksi laporan keuangan, dan penyusunan *pitch deck* investor.
+
+🌐 **Live Demo:** https://nuralyf-finance-hub.vercel.app
 
 ---
 
-## ✨ Modul Aktif
+## ✨ Fitur Utama (6 Modul Aktif)
 
-### 1. `dcf-model` — Discounted Cash Flow Valuation
-* **Deterministic Engine:** Proyeksi *Free Cash Flow* (FCF), *Present Value*, *Terminal Value*, *Enterprise Value*, *Equity Value*, *Implied Share Price*, dan *Sensitivity Matrix* (WACC vs Terminal Growth).
-* **AI CFO Insights:** Analisis valuasi, *verdict*, *key drivers*, risiko sensitivitas, dan rekomendasi strategis berbasis JSON terstruktur.
-* **Multi-sheet Excel Export:** Streaming file `.xlsx` langsung dari memori (`BytesIO` + `StreamingResponse`) berisi 3 sheet: `Summary & AI`, `DCF Projections`, dan `Sensitivity Matrix`.
-* **Interactive Visualization:** Grafik perbandingan *Projected FCF* vs *Present Value* menggunakan Recharts.
-
-### 2. `pricing` — Packaging & Monetization Strategist
-* **Unit Economics Engine:** Kalkulasi eksak *Base Price*, *Contribution Margin*, *Break-Even Point* (jumlah user), proyeksi pendapatan, dan *Margin of Safety*.
-* **AI Pricing Tiering:** Rekomendasi 3 paket harga berjenjang (**Basic / Pro / Enterprise**) beserta segmen target, fitur unggulan, tips monetisasi, dan risiko.
-* **Production Resilience:** Dilengkapi mekanisme *retry* dengan *exponential backoff* untuk menangani lonjakan trafik API (`503` / `429`).
-
-*(Modul dalam roadmap: `3-statements`, `lbo-model`, `comps-analysis`, `pitch-deck`)*
+| Modul | Route | Engine Deterministik (Python) | AI Strategic Insights (Gemini) |
+| :--- | :--- | :--- | :--- |
+| **DCF Model** | `/dcf` | Proyeksi FCF, Present Value, Terminal Value, Enterprise/Equity Value, Implied Share Price, & **Export Excel (`.xlsx`)** | Verdict investasi & analisis risiko asumsi |
+| **3-Statements** | `/statements` | Income Statement, Balance Sheet (`Check: OK (0)`), & Cash Flow 5 tahun | AI CFO Financial Health Memo & badge kesehatan keuangan |
+| **LBO Model** | `/lbo` | Struktur utang, *debt paydown*, MOIC, dan IRR | Evaluasi kelayakan *leveraged buyout* & risiko *leverage* |
+| **Comps Analysis** | `/comps` | Perbandingan valuasi relatif (*EV/EBITDA*, *P/E*, *EV/Revenue*) | Positioning perusahaan vs *peer group* |
+| **Pricing Strategy** | `/pricing` | Analisis margin, *break-even*, dan simulasi *tier pricing* | Rekomendasi paket harga & strategi monetisasi |
+| **Pitch Deck** | `/pitch` | Burn rate, Runway, LTV:CAC Ratio, Pre/Post-Money Valuation | Elevator Pitch, 7 Slide siap presentasi, speaker notes, & pertanyaan kritis investor |
 
 ---
 
 ## 🏗️ Arsitektur & Tech Stack
 
-```text
-[Next.js Frontend] ──(REST API / JSON)──> [FastAPI Backend]
-   │  Tailwind CSS                          ├── Pydantic Validation
-   │  Recharts                              ├── Deterministic Engines (Python / Pandas)
-   │  Lucide Icons                          ├── Openpyxl Excel Streamer
-                                            └── Gemini AI Orchestrator (Structured Output)
-```
+Proyek ini menggunakan pendekatan **Vercel Services** (monorepo *multi-service*) sehingga frontend dan backend berjalan dalam **1 proyek dan 1 domain** tanpa kendala CORS.
 
-* **Frontend:** Next.js (App Router, TypeScript), Tailwind CSS, Recharts, Lucide React
-* **Backend:** FastAPI, Pydantic, Pandas, Openpyxl, Uvicorn
-* **AI / LLM:** Google GenAI SDK (`gemini-3.5-flash-lite`) dengan `response_schema` JSON
+* **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS, Recharts, Lucide Icons
+* **Backend:** Python, FastAPI, Pydantic, OpenPyXL
+* **AI Orchestrator:** Google GenAI SDK (`gemini-3.5-flash-lite`) dengan *Structured JSON Output*, *Retry Exponential Backoff*, dan *Rule-Based Graceful Fallback*
+* **Deployment:** Vercel Multi-Service (`vercel.json` dengan routing `/api/(.*)` → FastAPI & `/(.*)` → Next.js)
+
+```text
+nuralyf-finance-hub/
+├── backend/
+│   └── app/
+│       ├── main.py          # FastAPI entrypoint & endpoint routing
+│       ├── engines/         # Kalkulasi keuangan deterministik
+│       ├── agents/          # Integrasi Gemini AI + fallback logic
+│       └── schemas/         # Validasi request/response Pydantic
+├── frontend/
+│   └── src/app/             # Next.js pages (dcf, statements, lbo, comps, pricing, pitch)
+├── requirements.txt         # Dependensi Python
+└── vercel.json              # Konfigurasi Vercel Multi-Service & rewrites
+```
 
 ---
 
-## 🚀 Cara Menjalankan Secara Lokal
+## 🚀 Menjalankan Secara Lokal
 
-### 1. Backend (FastAPI)
+### 1. Clone Repository
+```bash
+git clone [https://github.com/muhammadrafdi23145-art/nuralyf-finance-hub.git](https://github.com/muhammadrafdi23145-art/nuralyf-finance-hub.git)
+cd nuralyf-finance-hub
+```
 
+### 2. Setup Backend (FastAPI)
 ```bash
 cd backend
 python -m venv venv
-
 # Windows:
 venv\Scripts\activate
 # macOS/Linux:
 # source venv/bin/activate
 
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
-
 Buat file `.env` di dalam folder `backend/`:
-
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
-
-Jalankan server:
-
+Jalankan server backend:
 ```bash
 uvicorn app.main:app --reload
 ```
+Swagger UI tersedia di `http://127.0.0.1:8000/docs`.
 
-Swagger UI tersedia di `[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)`.
-
-### 2. Frontend (Next.js)
-
+### 3. Setup Frontend (Next.js)
+Buka terminal baru:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+Aplikasi tersedia di `http://localhost:3000`.
 
-Buka `http://localhost:3000` di browser.
-
----
-
-## ☁️ Deployment (Render + Vercel)
-
-1. **Push ke GitHub:** Pastikan `backend/.env`, `backend/venv`, dan `frontend/node_modules` sudah masuk di `.gitignore`, lalu *commit & push* proyek ke repositori GitHub.
-2. **Backend (Render):**
-   * Buat **Web Service** baru dan pilih repo GitHub.
-   * **Root Directory:** `backend`
-   * **Build Command:** `pip install -r requirements.txt`
-   * **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   * **Environment Variables:** Tambahkan `GEMINI_API_KEY`.
-3. **Frontend (Vercel):**
-   * Tambahkan proyek baru dari repo GitHub.
-   * **Root Directory:** `frontend`
-   * **Environment Variables:** Tambahkan `NEXT_PUBLIC_API_URL` dengan nilai URL publik backend Render (tanpa garis miring di akhir).
-   * Klik **Deploy**.
+### 4. Alternatif: Jalankan Bersamaan via Vercel CLI
+```bash
+vercel dev
+```
 
 ---
 
-## 👤 Author
+## 📄 Lisensi
 
-Dibangun sebagai proyek portofolio **AI / Data Engineering**.
+Dikembangkan sebagai bagian dari portofolio **Nuralyf Group**. Silakan gunakan atau modifikasi sesuai kebutuhan pembelajaran dan pengembangan.
