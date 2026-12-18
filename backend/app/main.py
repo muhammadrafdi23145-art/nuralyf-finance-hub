@@ -8,6 +8,21 @@ from app.services.export import generate_dcf_excel
 from app.schemas.pricing import PricingRequest, PricingAnalyzeResponse
 from app.engines.pricing import run_pricing_engine
 from app.agents.pricing_agent import generate_pricing_insights
+from app.schemas.lbo import LBORequest, LBOAnalyzeResponse
+from app.engines.lbo import run_lbo_engine
+from app.agents.lbo_agent import generate_lbo_insights
+from app.schemas.comps import CompsRequest, CompsAnalyzeResponse
+from app.engines.comps import run_comps_engine
+from app.agents.comps_agent import generate_comps_insights
+from app.schemas.statements import (
+    ThreeStatementsRequest,
+    ThreeStatementsAnalyzeResponse,
+)
+from app.engines.statements import run_three_statements_engine
+from app.agents.statements_agent import generate_statements_insights
+from app.schemas.pitch import PitchRequest, PitchAnalyzeResponse
+from app.engines.pitch import run_pitch_engine
+from app.agents.pitch_agent import generate_pitch_deck
 
 app = FastAPI(
     title="Nuralyf Group API",
@@ -94,3 +109,59 @@ def analyze_pricing(payload: PricingRequest):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal memproses strategi pricing: {str(e)}")
+
+@app.post("/api/v1/lbo/analyze", response_model=LBOAnalyzeResponse)
+def analyze_lbo(payload: LBORequest):
+    try:
+        calc_result = run_lbo_engine(payload)
+        ai_result = generate_lbo_insights(payload, calc_result)
+        return LBOAnalyzeResponse(
+            calculation=calc_result,
+            ai_insights=ai_result
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Gagal memproses analisis LBO: {str(e)}")
+
+@app.post("/api/v1/comps/analyze", response_model=CompsAnalyzeResponse)
+def analyze_comps(payload: CompsRequest):
+    try:
+        calc_result = run_comps_engine(payload)
+        ai_result = generate_comps_insights(payload, calc_result)
+        return CompsAnalyzeResponse(
+            calculation=calc_result,
+            ai_insights=ai_result
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Gagal memproses analisis comps: {str(e)}")
+
+@app.post("/api/v1/statements/analyze", response_model=ThreeStatementsAnalyzeResponse)
+def analyze_three_statements(payload: ThreeStatementsRequest):
+    try:
+        calc_result = run_three_statements_engine(payload)
+        ai_result = generate_statements_insights(payload, calc_result)
+        return ThreeStatementsAnalyzeResponse(
+            calculation=calc_result,
+            ai_insights=ai_result
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Gagal memproses 3-statements: {str(e)}")
+
+@app.post("/api/v1/pitch/analyze", response_model=PitchAnalyzeResponse)
+def analyze_pitch(payload: PitchRequest):
+    try:
+        calc_result = run_pitch_engine(payload)
+        ai_result = generate_pitch_deck(payload, calc_result)
+        return PitchAnalyzeResponse(
+            calculation=calc_result,
+            ai_insights=ai_result
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Gagal membuat pitch deck: {str(e)}")
